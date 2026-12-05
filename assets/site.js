@@ -133,11 +133,16 @@ if (dlg && typeof dlg.showModal === 'function') {
 
 /* ---------- apparitions au défilement ---------- */
 const revealer = new IntersectionObserver(entries => {
+  let k = 0;
   for (const e of entries) {
     if (!e.isIntersecting) continue;
-    e.target.classList.remove('pre');
-    e.target.classList.add('in');
-    revealer.unobserve(e.target);
+    const el = e.target;
+    /* des éléments qui entrent ensemble apparaissent l'un après l'autre */
+    if (k) { el.style.transitionDelay = Math.min(k, 4) * 80 + 'ms'; setTimeout(() => { el.style.transitionDelay = ''; }, 1500); }
+    k++;
+    el.classList.remove('pre');
+    el.classList.add('in');
+    revealer.unobserve(el);
   }
 }, {rootMargin: '0px 0px -8% 0px'});
 {
@@ -412,7 +417,7 @@ const webgl = () => {
 };
 /* ?3d ou ?poster forcent les scènes, pour les tests et pour produire les images de repli */
 const force = /[?&](3d|poster)\b/.test(location.search);
-if (scenes.length && (force || !lite) && webgl()) {
+if (scenes.length && (force || !lite)) {
   const src = scenes[0].dataset.js;
   let started = false;
   const start = () => {
@@ -425,7 +430,8 @@ if (scenes.length && (force || !lite) && webgl()) {
     if (d.readyState === 'complete') go(); else addEventListener('load', go, {once: true});
   };
   const io = new IntersectionObserver(es => {
-    if (es.some(e => e.isIntersecting)) { io.disconnect(); whenIdle(start); }
+    /* le test WebGL attend qu'une scène approche de l'écran : une scène masquée (téléphone) ne coûte rien */
+    if (es.some(e => e.isIntersecting)) { io.disconnect(); if (webgl()) whenIdle(start); }
   }, {rootMargin: '300px 0px'});
   for (const s of scenes) io.observe(s);
 }
