@@ -230,6 +230,45 @@ export function atelier(T) {
     const st = G(cyl(.07, .07, .95, a, 0, .2, 0, 24), cyl(.071, .071, .1, BL, 0, .42, 0, 24), cyl(.07, .016, .2, EN, 0, 0, 0, 24), cyl(.055, .07, .06, EN, 0, 1.15, 0, 24));
     return G(boite(3.3, .08, 2.2, SA, 0, 0, 0, .04), at(rot(f, -.24, 0, 0), -.3, .1, .1), rot(boite(.1, 1.7, .1, BOIS, -.3, 0, -1, .02), .2), at(rot(st, -.22, 0, -.42), .92, .08, .55), boite(.62, .13, .42, mix(a, .6), 1.05, .08, -.42, .03));
   };
+  /* conduite du changement : la chrysalide et le papillon, la courbe, la loupe, le porte-voix, la boussole */
+  O.papillon = a => {
+    const plat = (r, c, x, y, z, sx, sy, sz) => { const m = bille(r, c, 0, 0, 0); m.scale.set(sx, sy, sz); m.position.set(x, y, z); return m; };
+    const aile = s => { const g = G(plat(.62, a, s * .6, 0, -.3, 1, .09, .82), plat(.44, mix(a, .42), s * .46, -.01, .44, 1, .1, .86), plat(.2, BL, s * .74, .045, -.36, 1, .16, .8), plat(.11, BL, s * .5, .04, .5, 1, .2, .9), plat(.09, mix(a, .8), s * .98, .035, -.08, 1, .2, 1)); g.rotation.z = s * .5; return g; };
+    const tige = (P, r, c) => om(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P.map(q => new T.Vector3(...q))), 40, r, 10, false), mat(c)));
+    const vol = G(aile(1), aile(-1), plat(.12, EN, 0, .02, .06, 1, 1, 3.5), bille(.135, EN, 0, -.1, -.46), tige([[.05, .06, -.52], [.14, .24, -.68], [.3, .34, -.78]], .02, EN), tige([[-.05, .06, -.52], [-.14, .24, -.68], [-.3, .34, -.78]], .02, EN), bille(.045, EN, .3, .3, -.78), bille(.045, EN, -.3, .3, -.78));
+    const g = G(boite(3.3, .08, 2.3, SA, 0, 0, 0, .04), at(rot(vol, .5, Math.PI - .42, .1), .5, 1.42, .05), tige([[-1.28, .08, -.1], [-1.24, .8, -.1], [-1.02, 1.42, -.08], [-.62, 1.66, -.05]], .055, BOIS), plat(.2, VERT, -1.42, .82, .02, 1.2, .25, .7), plat(.17, VERT, -1.2, 1.32, -.36, .7, .25, 1.2), plat(.17, mix(a, .55), -.68, 1.3, -.05, 1, 1.75, 1), cyl(.02, .02, .1, EN, -.66, 1.56, -.05, 10));
+    /* une fleur au sol, pour poser le vol */
+    g.add(cyl(.03, .035, .38, VERT, .62, .08, .5, 14)); for (let k = 0; k < 8; k++) { const t = k / 8 * Math.PI * 2; g.add(plat(.12, BL, .62 + Math.cos(t) * .17, .5, .5 + Math.sin(t) * .17, 1, .4, 1)); } g.add(bille(.1, 0xe7b05a, .62, .44, .5));
+    return g;
+  };
+  O.vallee = a => {
+    const H = [1.02, 1.34, 1.12, .74, .34, .5, .92, 1.36, 1.72], g = G(boite(3.5, .08, 1.9, SA, 0, 0, 0, .04)), X = k => -1.4 + k * .35;
+    H.forEach((h, k) => g.add(boite(.28, h, .66, k === 4 ? EN : mix(a, k < 4 ? .72 : .5 - (k - 5) * .14), X(k), .08, 0, .04)));
+    const P = H.map((h, k) => new T.Vector3(X(k), h + .3, 0)); g.add(om(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P), 120, .045, 12, false), mat(a)))); H.forEach((h, k) => g.add(bille(.085, k === 4 ? EN : BL, X(k), h + .215, 0)));
+    g.add(pion(BL, X(4), .64, .85, .08), pion(a, X(8), .64, 1.05, .08), drapeau(a, .62, X(8), -.12, H[8] + .08)); return g;
+  };
+  O.loupe = a => {
+    const g = G(boite(3.4, .08, 2.3, SA, 0, 0, 0, .04), pion(BL, -1.2, -.6, 1.25, .08), pion(BL, -.42, -.72, 1.25, .08), pion(a, .38, -.5, 1.7, .08), pion(BL, 1.24, -.66, 1.25, .08));
+    const l = G(tore(.7, .085, EN), rot(cyl(.66, .66, .02, mix(a, .8), 0, -.01, 0, 60, {transparent: true, opacity: .34}), Math.PI / 2), cyl(.115, .09, .94, a, 0, -1.78, 0, 24), cyl(.08, .08, .16, EN, 0, -.9, 0, 20));
+    g.add(at(rot(l, -.2, .12, .78), .3, 1.46, .5));
+    /* la carte des acteurs, posée devant */
+    const c = G(boite(1.15, .04, .72, BL, 0, 0, 0, .02), boite(.62, .014, .36, mix(a, .78), .2, .04, -.12, 0)); for (const [x, z, k] of [[.34, -.2, 1], [.06, -.06, .4], [-.34, .2, 0], [.06, .2, 0], [.38, .2, .6]]) c.add(cyl(.06, .06, .03, k ? mix(a, 1 - k) : GR, x, .05, z, 24));
+    g.add(at(rot(c, 0, .16, 0), -.86, .08, .6)); return g;
+  };
+  O.megaphone = a => {
+    const c = G(cyl(.17, .66, 1.12, a, 0, 0, 0, 56), cyl(.7, .7, .09, BL, 0, -.07, 0, 56), cyl(.55, .55, .02, mix(a, .62), 0, -.085, 0, 48), cyl(.2, .2, .34, BL, 0, 1.12, 0, 40), cyl(.14, .14, .1, EN, 0, 1.46, 0, 30)); c.rotation.z = Math.PI / 2; c.position.set(.42, 0, 0);
+    const m = G(c, rot(boite(.17, .62, .2, EN, -.38, -.78, 0, .05), 0, 0, -.16)), g = G(boite(3.4, .08, 2.2, SA, 0, 0, 0, .04), at(rot(m, 0, .32, .16), -.42, 1.12, 0), boite(1.1, .26, .8, BL, -.72, .08, 0, .05), boite(1.12, .06, .82, mix(a, .5), -.72, .3, 0, .02));
+    for (let k = 0; k < 3; k++) { const o = tore(.42 + k * .27, .045, mix(a, k * .26), 0, 0, 0, Math.PI * .5); o.rotation.z = -Math.PI * .25; const w = G(o); w.rotation.y = .3; w.position.set(.32 + k * .02, 1.3, -.06); g.add(w); }
+    g.add(pion(BL, .62, .72, .8, .08), pion(mix(a, .5), 1.1, .5, .8, .08), pion(BL, 1.42, .82, .8, .08)); return g;
+  };
+  O.boussole = a => {
+    const b = G(cyl(1, 1.02, .24, a, 0, 0, 0, 72), cyl(.86, .86, .03, BL, 0, .225, 0, 64)); for (let k = 0; k < 12; k++) { const t = k / 12 * Math.PI * 2, r = boite(k % 3 ? .035 : .06, .014, k % 3 ? .1 : .19, k % 3 ? GR : EN, 0, 0, 0, 0); r.rotation.y = -t; r.position.set(Math.sin(t) * .72, .262, -Math.cos(t) * .72); b.add(r); }
+    const pointe = (c, s) => { const m = cyl(0, .17, .6, c, 0, 0, 0, 4, {flatShading: true}); m.scale.set(1, 1, .36); m.rotation.set(s > 0 ? -Math.PI / 2 : Math.PI / 2, 0, 0); m.position.set(0, .31, -s * .3); return m; };
+    const aig = G(pointe(a, 1), pointe(GR, -1)); aig.rotation.y = -.62; b.add(aig, bille(.09, EN, 0, .27, 0)); const an = tore(.17, .05, EN); an.rotation.x = Math.PI / 2; an.position.set(0, .12, -1.16); b.add(an);
+    const g = G(boite(3.3, .08, 2.3, SA, 0, 0, 0, .04), at(rot(b, .86, 0, 0), -.32, .92, -.12), rot(boite(1.15, .5, .5, BOIS, -.32, .08, -.4, .05), 0), boite(1.3, .1, .16, BOIS, -.32, .08, .72, .03));
+    /* les quatre taux d'ICAP */
+    [1.15, .92, .7, .52].forEach((h, k) => g.add(boite(.17, h, .3, mix(a, k * .2), .98 + (k % 2) * .24 + (k > 1 ? .46 : 0) - .1, .08, -.1, .02))); return g;
+  };
   /* montgolfière : une sphère dont le bas se resserre, en fuseaux de deux couleurs */
   O.montgolfiere = (a, b = BL) => {
     let s = new T.SphereGeometry(1, 48, 40); const p = s.attributes.position;
