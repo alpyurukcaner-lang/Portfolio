@@ -269,6 +269,39 @@ export function atelier(T) {
     /* les quatre taux d'ICAP */
     [1.15, .92, .7, .52].forEach((h, k) => g.add(boite(.17, h, .3, mix(a, k * .2), .98 + (k % 2) * .24 + (k > 1 ? .46 : 0) - .1, .08, -.1, .02))); return g;
   };
+  /* droit des sociétés : le siège, le puzzle des associés, la tirelire, les panneaux, l'urne */
+  const JAUNE = 0xe0b04a, piece = (x, y, z, n = 1, r = .2) => { const L = []; for (let k = 0; k < n; k++) L.push(cyl(r, r, .06, k % 2 ? 0xcfa03f : JAUNE, x + (k % 2 ? .015 : 0), y + k * .066, z, 34)); return L; };
+  O.siege = a => {
+    const g = G(boite(3.3, .08, 2.3, SA, 0, 0, 0, .04), boite(1.5, 2.1, 1.15, BL, -.25, .08, -.25, .05), boite(1.62, .12, 1.27, a, -.25, 2.18, -.25, .04), boite(.95, 1.05, 1.0, mix(a, .84), .92, .08, -.18, .05), boite(1.03, .1, 1.08, mix(a, .3), .92, 1.13, -.18, .04));
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if (y || x < 1 || x > 2) g.add(boite(.22, .27, .04, y === 2 && x === 1 ? a : mix(a, .72), -.79 + x * .36, .26 + y * .48, .335, .015));
+    for (let y = 0; y < 4; y++) for (let z = 0; z < 2; z++) g.add(boite(.04, .27, .24, mix(a, .72), -1.01, .26 + y * .48, -.5 + z * .46, .015));
+    g.add(boite(.5, .62, .05, a, -.25, .08, .34, .02), boite(.72, .07, .3, EN, -.25, .74, .45, .02), boite(.28, .3, .04, mix(a, .45), .72, .5, .33, .015), boite(.28, .3, .04, mix(a, .45), 1.12, .5, .33, .015), drapeau(a, .9, -.25, -.25, 2.28));
+    g.add(pion(a, -1.18, .72, .78, .08), pion(mix(a, .5), -.62, .86, .7, .08), pion(BL, .55, .84, .7, .08), arbre(VERT, 1.38, .7, .85, .08)); return g;
+  };
+  O.puzzle = a => {
+    const L = .92, tuile = (c, x, z, y, bosses) => { const g = G(boite(L - .03, .24, L - .03, c, 0, 0, 0, .05)); for (const [dx, dz, plein] of bosses) g.add(cyl(.17, .17, plein ? .24 : .245, plein ? c : SA, dx * (L / 2 + (plein ? .08 : -.09)), 0, dz * (L / 2 + (plein ? .08 : -.09)), 30)); return at(g, x, y, z); };
+    const g = G(boite(3.3, .08, 2.4, SA, 0, 0, 0, .04), tuile(a, -.62, -.46, .08, [[1, 0, 1], [0, 1, 0]]), tuile(BL, -.62 + L, -.46, .08, [[0, 1, 1]]), tuile(mix(a, .62), -.62, -.46 + L, .08, [[0, -1, 1], [1, 0, 1]]));
+    g.add(rot(tuile(mix(a, .32), .62, .74, .62, [[1, 0, 1]]), .16, -.2, -.14));
+    g.add(pion(a, -.62, -.46, .66, .32), pion(BL, .3, -.46, .66, .32), pion(mix(a, .62), -.62, .46, .66, .32), pion(mix(a, .32), 1.34, -.62, .82, .08)); return g;
+  };
+  O.tirelire = a => {
+    const C = mix(a, .42), F = mix(a, .2), corps = bille(.66, C, 0, 0, 0); corps.scale.set(1.26, 1, 1.02); corps.position.y = .86;
+    const pig = G(corps); for (const [x, z] of [[-.42, -.3], [.38, -.3], [-.42, .3], [.38, .3]]) pig.add(cyl(.13, .12, .36, F, x, 0, z, 26));
+    pig.add(rot(cyl(.24, .26, .2, F, .88, .7, 0, 34), 0, 0, -Math.PI / 2)); for (const z of [-.09, .09]) pig.add(bille(.035, EN, .985, .8 + 0, z)); for (const z of [-.3, .3]) { pig.add(bille(.06, EN, .7, 1.09, z * .7)); const o = cyl(.01, .15, .26, F, .4, 1.34, z, 4); o.rotation.set(z * .7, .4, -.3); pig.add(o); }
+    const q = tore(.1, .03, F, -.86, .96, 0); q.rotation.y = Math.PI / 2; pig.add(q, boite(.42, .03, .09, EN, -.06, 1.5, 0, .01)); const p = cyl(.25, .25, .07, JAUNE, 0, 0, 0, 40); p.rotation.x = Math.PI / 2; p.position.set(-.06, 1.86, 0); pig.add(p);
+    return G(boite(3.3, .08, 2.1, SA, 0, 0, 0, .04), at(rot(pig, 0, -.86, 0), -.34, .08, -.12), ...piece(1.12, .08, .5, 5), ...piece(.7, .08, .74, 3), ...piece(1.36, .08, -.02, 2));
+  };
+  O.panneaux = a => {
+    const fleche = (c, w, y, s, r) => { const b = boite(.33, .33, .13, c, 0, 0, 0, .01); b.rotation.z = Math.PI / 4; b.position.set(s * w / 2, .235, 0); const L = []; for (let k = 0; k < 2; k++) L.push(boite(k ? w * .34 : w * .56, .05, .02, c === BL ? mix(a, .35) : BL, -s * (k ? .14 * w : .02) , .27 - k * .13, .075, .01)); return at(rot(G(boite(w, .47, .13, c, 0, 0, 0, .03), b, ...L), 0, r, 0), s * .26, y, 0); };
+    return G(boite(3.3, .08, 2.1, SA, 0, 0, 0, .04), cyl(.075, .085, 2.5, BOIS, 0, .08, -.02, 24), bille(.12, a, 0, 2.55, -.02), fleche(a, 1.35, 1.92, 1, -.14), fleche(BL, 1.25, 1.36, -1, .16), fleche(mix(a, .5), 1.15, .8, 1, -.06), pion(a, -.92, .62, 1, .08), boite(.34, .02, .24, 0xffffff, .62, .08, .66, .01), boite(.34, .02, .24, 0xffffff, 1.06, .08, .5, .01), arbre(VERT, 1.3, -.55, .8, .08), arbre(VERT, -1.35, -.5, .7, .08));
+  };
+  O.urne = a => {
+    const g = G(boite(3.3, .08, 2.1, SA, 0, 0, 0, .04), boite(1.3, .98, .96, mix(a, .8), 0, .08, -.16, .05), boite(1.42, .13, 1.08, a, 0, 1.06, -.16, .04), boite(.62, .02, .1, EN, 0, 1.185, -.16, .01));
+    const b = G(boite(.5, .62, .03, 0xffffff, 0, 0, 0, .01), boite(.26, .045, .012, a, -.03, .42, .02, .005), boite(.3, .03, .012, GR, 0, .3, .02, .005)); g.add(at(rot(b, .04, .1, .07), 0, 1.02, -.16));
+    const v = G(boite(.09, .26, .05, BL, 0, 0, 0, .02), boite(.09, .46, .05, BL, .18, .02, 0, .02)); v.children[0].rotation.z = .72; v.children[1].rotation.z = -.62; g.add(at(v, -.08, .34, .335));
+    const vote = (c, x, z, e) => { const m = rot(boite(.09, .46, .09, c, 0, 0, 0, .04), 0, 0, -.32); return G(pion(c, x, z, e, .08), at(m, x + .2 * e, .62 * e + .08, z)); };
+    g.add(vote(a, -1.24, .34, 1), vote(mix(a, .5), 1.08, .42, .95), pion(BL, -.72, .74, .82, .08), vote(BL, .46, .78, .82)); return g;
+  };
   /* anglais des affaires : la cabine de Londres, la poire coupée en deux, l'enveloppe */
   const surface = (S, I, c, o = {}) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(S.flat()), 3)); g.setIndex(I); g.computeVertexNormals(); return om(new T.Mesh(g, mat(c, {side: T.DoubleSide, ...o}))); };
   const pion2 = (c, x, z, e) => pion(c, x, z, e, .08);
