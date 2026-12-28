@@ -269,6 +269,35 @@ export function atelier(T) {
     /* les quatre taux d'ICAP */
     [1.15, .92, .7, .52].forEach((h, k) => g.add(boite(.17, h, .3, mix(a, k * .2), .98 + (k % 2) * .24 + (k > 1 ? .46 : 0) - .1, .08, -.1, .02))); return g;
   };
+  /* anglais des affaires : la cabine de Londres, la poire coupée en deux, l'enveloppe */
+  const surface = (S, I, c, o = {}) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(S.flat()), 3)); g.setIndex(I); g.computeVertexNormals(); return om(new T.Mesh(g, mat(c, {side: T.DoubleSide, ...o}))); };
+  const pion2 = (c, x, z, e) => pion(c, x, z, e, .08);
+  O.cabine = a => {
+    const RO = 0xb5382c, g = G(boite(3.3, .08, 2.3, SA, 0, 0, 0, .04)), c = G(boite(1.16, .12, 1.16, 0x8f2a21, 0, 0, 0, .03), boite(.92, 1.62, .92, 0xf6efe2, 0, .12, 0, .01, {emissive: 0x4a3a1c, roughness: .6}));
+    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) c.add(boite(.13, 1.66, .13, RO, x * .465, .12, z * .465, .02));
+    for (let f = 0; f < 4; f++) { const p = new T.Group(); for (let k = 0; k < 6; k++) p.add(boite(.86, k ? .035 : .3, .05, RO, 0, k ? .12 + .3 + k * .222 : .12, .47, .01)); for (const x of [-.2, .2]) p.add(boite(.035, 1.4, .05, RO, x, .4, .47, .01)); p.rotation.y = f * Math.PI / 2; c.add(p); }
+    c.add(boite(1.1, .3, 1.1, RO, 0, 1.78, 0, .04), boite(.78, .13, .03, BL, 0, 1.86, .555, .01), boite(.78, .13, .03, BL, 0, 1.86, -.555, .01), rot(boite(.03, .13, .78, BL, .555, 1.86, 0, .01), 0), boite(.96, .1, .96, RO, 0, 2.07, 0, .04));
+    const d = bille(.5, RO, 0, 0, 0); d.scale.set(.92, .3, .92); d.position.set(0, 2.15, 0); c.add(d, boite(.05, .2, .06, 0xe2b45c, .3, .92, .5, .015));
+    const bulle = G(boite(1.02, .66, .22, a, 0, .2, 0, .12), rot(boite(.22, .22, .2, a, -.24, .1, 0, .02), 0, 0, Math.PI / 4)); for (let k = -1; k < 2; k++) bulle.add(bille(.065, BL, k * .22, .465, .1));
+    g.add(at(rot(c, 0, .38, 0), -.62, .08, -.12), at(rot(bulle, 0, -.12, 0), .92, 1.28, .1), pion2(BL, .62, .6, 1.15), pion2(mix(a, .45), 1.2, .36, 1.15)); return g;
+  };
+  O.poire = a => {
+    const PEAU = 0x9fb95a, CHAIR = 0xfaf3dc, R = [[0, 0], [.2, .012], [.36, .06], [.48, .16], [.54, .3], [.545, .43], [.5, .57], [.41, .7], [.31, .82], [.24, .94], [.2, 1.06], [.17, 1.17], [.12, 1.26], [.05, 1.31], [0, 1.32]], n = 30;
+    const demi = () => { const S = [], I = []; R.forEach(([r, y]) => { for (let k = 0; k <= n; k++) { const t = Math.PI + k / n * Math.PI; S.push([Math.cos(t) * r, y, Math.sin(t) * r]); } }); for (let i = 0; i < R.length - 1; i++) for (let k = 0; k < n; k++) { const q = i * (n + 1) + k; I.push(q, q + n + 1, q + 1, q + 1, q + n + 1, q + n + 2); }
+      const plan = (e, z, c, dy = 0) => { const A = [], J = []; R.forEach(([r, y]) => { A.push([-r * e, .62 + (y - .62) * e + dy, z], [r * e, .62 + (y - .62) * e + dy, z]); }); for (let i = 0; i < R.length - 1; i++) J.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2); return surface(A, J, c); };
+      const g = G(surface(S, I, PEAU, {roughness: .6}), plan(1, .001, PEAU), plan(.93, .012, CHAIR), rot(cyl(.03, .035, .24, BOIS, 0, 1.28, -.02, 12), 0, 0, -.06)); for (const x of [-1, 1]) { const p = bille(.075, 0x5a4030, 0, 0, 0); p.scale.set(.55, 1.05, .35); p.rotation.z = x * .28; p.position.set(x * .085, .4, .03); g.add(p); } return g; };
+    const g = G(boite(3.4, .08, 2.2, SA, 0, 0, 0, .04), at(rot(demi(), -.2, .3, .1), -.72, .12, -.12), at(rot(demi(), -.2, -.3, -.1), .72, .12, -.12), pion2(BL, -1.42, .8, .72), pion2(a, 1.42, .8, .72));
+    for (let k = 0; k < 3; k++) g.add(cyl(.17, .17, .05, 0xe0b04a, -.2 + (k === 1 ? .02 : 0), .08 + k * .055, .74, 30)); for (let k = 0; k < 3; k++) g.add(cyl(.17, .17, .05, 0xe0b04a, .2 - (k === 1 ? .02 : 0), .08 + k * .055, .74, 30)); return g;
+  };
+  O.enveloppe = a => {
+    const barre = (x1, y1, x2, y2, z, e, c) => { const L = Math.hypot(x2 - x1, y2 - y1), m = boite(L, e, .03, c, 0, 0, 0, .01); m.position.set((x1 + x2) / 2, (y1 + y2) / 2, z); m.rotation.z = Math.atan2(y2 - y1, x2 - x1); return m; };
+    const v = G(boite(2.1, 1.3, .16, BL, 0, 0, 0, .06), barre(-.98, 1.22, 0, .52, .085, .055, a), barre(.98, 1.22, 0, .52, .085, .055, a), barre(-.98, .08, -.3, .7, .083, .03, GR), barre(.98, .08, .3, .7, .083, .03, GR));
+    const lettre = G(boite(1.7, 1.2, .04, mix(a, .82), 0, .72, -.1, .02)); for (let k = 0; k < 3; k++) lettre.add(boite(k === 2 ? .7 : 1.24, .05, .02, mix(a, .3), k === 2 ? -.27 : 0, 1.72 - k * .15, -.07, .01));
+    const badge = G(cyl(.24, .24, .1, a, 0, 0, 0, 40), boite(.05, .03, .16, BL, 0, .1, -.05, .01), boite(.05, .03, .05, BL, 0, .1, .1, .01)); badge.rotation.x = Math.PI / 2;
+    const av = surface([[0, 0, .62], [-.42, .06, -.36], [0, 0, -.28], [.42, .06, -.36], [0, -.2, -.34]], [0, 1, 2, 0, 2, 3, 0, 2, 4], BL, {flatShading: true}), av2 = surface([[0, -.005, .6], [-.02, -.01, -.28], [0, -.22, -.34]], [0, 1, 2], a, {flatShading: true}), avion = G(av, av2);
+    const g = G(boite(3.4, .08, 2.2, SA, 0, 0, 0, .04), at(rot(G(v, lettre, at(badge, .98, 1.24, .06)), -.16, .24, 0), -.42, .1, -.05), at(rot(avion, -.42, 1.05, -.25), 1.22, 1.52, .2)); [[.98, .96, .52], [.82, .72, .72], [1.0, 1.18, .36]].forEach(([x, y, z]) => g.add(bille(.035, mix(a, .4), x, y, z)));
+    g.add(pion2(mix(a, .5), 1.28, .5, 1)); return g;
+  };
   /* montgolfière : une sphère dont le bas se resserre, en fuseaux de deux couleurs */
   O.montgolfiere = (a, b = BL) => {
     let s = new T.SphereGeometry(1, 48, 40); const p = s.attributes.position;
