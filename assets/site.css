@@ -1229,7 +1229,7 @@ main span[lang=en]{color:var(--ink);font-weight:600}
 .cas img{display:block;width:100%;height:auto}
 .cas+.src{margin-top:18px}
 @media (max-width:560px){.cas{grid-template-columns:minmax(0,1fr)}.huit{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;gap:6px}.acs .huit li,.huit li{min-height:44px}}
-.mapfig{margin:0}
+.mapfig{margin:0}.mapfig+.mapfig{margin-top:clamp(28px,4vw,52px)}
 .mapfig a{display:block;overflow:hidden;border:1px solid var(--rule);border-radius:var(--r);background:#fff;cursor:zoom-in}
 .mapfig img{display:block;width:100%;height:auto}
 .mapfig figcaption{margin-top:12px;color:var(--mut);font-size:15px;line-height:1.5}
