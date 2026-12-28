@@ -195,6 +195,41 @@ export function atelier(T) {
     H.forEach((h, k) => { const x = -1.2 + k * .48; g.add(boite(.34, Math.min(h, S), .6, BL, x, .08, 0, .03)); if (h > S) g.add(boite(.34, h - S, .6, a, x, .1 + S, 0, .03)); });
     const n = boite(3.1, .025, 1.1, a, 0, .08 + S, 0, 0, {transparent: true, opacity: .32}); n.castShadow = false; g.add(n, drapeau(a, .62, 1.32, -.62, .08 + S)); return g;
   };
+  /* droit du travail : le Code et le marteau */
+  O.justice = a => {
+    const livre = (w, e, d, c, x, y, z, ry) => rot(at(G(boite(w, .05, d, c, 0, 0, 0, .02), boite(w - .1, e - .06, d - .09, BL, .03, .03, 0, .01), boite(w, .05, d, c, 0, e - .05, 0, .02), boite(.07, e, d, c, -w / 2 + .035, 0, 0, .025)), x, y, z), 0, ry, 0);
+    const g = G(boite(3.3, .08, 2.3, SA, 0, 0, 0, .04), livre(1.5, .4, 1.15, a, -.84, .08, -.42, .14), livre(1.32, .32, 1.02, mix(a, .5), -.82, .48, -.42, -.1));
+    g.add(at(rot(G(boite(.62, .012, .07, a, 0, 0, -.12, 0), boite(.42, .012, .07, a, 0, 0, .06, 0)), 0, -.1, 0), -.76, .8, -.42));
+    /* le marteau, juste au-dessus de son socle */
+    const tour = (r, l, c, x) => { const m = cyl(r, r, l, c, 0, 0, 0, 44); m.rotation.z = Math.PI / 2; m.position.set(x, 0, 0); return m; };
+    const manche = cyl(.062, .085, 1.15, BOIS, 0, 0, 0, 20); manche.rotation.x = Math.PI / 2; manche.position.set(0, 0, .72);
+    const m = G(tour(.27, .62, BOIS, 0), tour(.31, .12, a, -.33), tour(.31, .12, a, .33), tour(.24, .06, mix(BOIS, .35), -.42), tour(.24, .06, mix(BOIS, .35), .42), manche, bille(.105, a, 0, -.105, 1.3));
+    g.add(cyl(.5, .57, .15, BOIS, .42, .08, .42, 56), cyl(.45, .45, .03, mix(BOIS, .35), .42, .22, .42, 56), at(ech(rot(G(rot(m, -.3, 0, 0)), 0, 1.22, 0), 1.12), .42, .62, .42));
+    return g;
+  };
+  /* les règles : le Parlement */
+  O.temple = a => {
+    const g = G(boite(3.4, .08, 2.4, SA, 0, 0, 0, .04), boite(3, .13, 2, BL, 0, .08, 0, .03), boite(2.76, .13, 1.76, BL, 0, .21, 0, .03), boite(2.2, 1.12, .95, mix(a, .6), 0, .34, -.32, .02), boite(.46, .8, .05, a, 0, .34, .17, .01));
+    for (let k = 0; k < 6; k++) { const x = -1.13 + k * .452; g.add(cyl(.115, .135, .98, BL, x, .4, .6, 30), boite(.33, .07, .33, BL, x, .34, .6, .02), boite(.33, .08, .33, BL, x, 1.37, .6, .02)); }
+    const t = cyl(1, 1, 1.72, a, 0, 0, 0, 3, {flatShading: true}); t.rotation.x = Math.PI / 2; t.rotation.y = Math.PI; t.position.set(0, 0, 0); const f = G(t); f.scale.set(1.66, .46, 1); f.position.set(0, 1.94, 0);
+    g.add(boite(2.82, .2, 1.74, BL, 0, 1.45, 0, .03), f, cyl(.17, .17, .05, BL, 0, 0, 0, 36), drapeau(mix(a, .3), .8, 0, 0, 2.32)); const o = g.children[g.children.length - 2]; o.rotation.x = Math.PI / 2; o.position.set(0, 1.9, .87);
+    return g;
+  };
+  /* le recrutement : une personne choisie, des dossiers posés devant */
+  O.embauche = a => {
+    const g = G(boite(3.4, .08, 2.4, SA, 0, 0, 0, .04), pion(BL, -1.2, -.72, 1.12, .08), pion(BL, -.42, -.82, 1.12, .08), pion(BL, .42, -.82, 1.12, .08), pion(BL, 1.2, -.72, 1.12, .08), cyl(.56, .62, .16, mix(a, .5), 0, .08, .1, 60), pion(a, 0, .1, 1.62, .24));
+    const cv = (x, z, r, c) => { const f = G(boite(.6, .03, .8, BL, 0, 0, 0, .01), cyl(.085, .085, .014, c, -.15, .03, -.24, 28), boite(.24, .014, .045, c, .12, .03, -.28, 0), boite(.18, .014, .045, GR, .09, .03, -.18, 0)); for (let k = 0; k < 4; k++) f.add(boite(k === 3 ? .28 : .44, .014, .04, GR, k === 3 ? -.08 : 0, .03, -.02 + k * .1, 0)); return at(rot(f, 0, r, 0), x, .08, z); };
+    g.add(cv(-1.05, .55, .22, mix(a, .4)), cv(1.05, .55, -.22, mix(a, .4))); return g;
+  };
+  /* le contrat : une feuille signée, un stylo, un sceau */
+  O.signature = a => {
+    const f = G(boite(1.7, 2.05, .07, BL, 0, 0, 0, .03), boite(1.02, .13, .03, a, 0, 1.72, .035, .02));
+    for (let k = 0; k < 5; k++) f.add(boite(k === 4 ? .78 : 1.3, .06, .02, GR, k === 4 ? -.26 : 0, 1.44 - k * .19, .035, .01));
+    const P = [[-.58, .3], [-.46, .47], [-.36, .24], [-.24, .42], [-.14, .26], [0, .36], [.16, .29]].map(([x, y]) => new T.Vector3(x, y, .055)); f.add(om(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P), 60, .024, 8, false), mat(EN))));
+    const sceau = cyl(.21, .21, .05, a, 0, 0, 0, 44); sceau.rotation.x = Math.PI / 2; sceau.position.set(.5, .38, .06); const s2 = cyl(.13, .13, .03, mix(a, .5), 0, 0, 0, 36); s2.rotation.x = Math.PI / 2; s2.position.set(.5, .38, .1); f.add(sceau, s2);
+    const st = G(cyl(.07, .07, .95, a, 0, .2, 0, 24), cyl(.071, .071, .1, BL, 0, .42, 0, 24), cyl(.07, .016, .2, EN, 0, 0, 0, 24), cyl(.055, .07, .06, EN, 0, 1.15, 0, 24));
+    return G(boite(3.3, .08, 2.2, SA, 0, 0, 0, .04), at(rot(f, -.24, 0, 0), -.3, .1, .1), rot(boite(.1, 1.7, .1, BOIS, -.3, 0, -1, .02), .2), at(rot(st, -.22, 0, -.42), .92, .08, .55), boite(.62, .13, .42, mix(a, .6), 1.05, .08, -.42, .03));
+  };
   /* montgolfière : une sphère dont le bas se resserre, en fuseaux de deux couleurs */
   O.montgolfiere = (a, b = BL) => {
     let s = new T.SphereGeometry(1, 48, 40); const p = s.attributes.position;
