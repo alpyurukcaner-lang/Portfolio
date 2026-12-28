@@ -1123,3 +1123,18 @@ html.st-open{overflow:hidden}
 @media (max-width:900px){.trace.duo{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:700px){.notions,.csfacts.cinq div{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.pfl .seg button{flex:1 1 auto;padding:0 7px;font-size:14.5px;white-space:nowrap}}
+
+/* master : programme du parcours */
+.prog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.psem{padding:clamp(22px,2.4vw,30px);border:1px solid var(--rule);border-top:3px solid #6d3f74;border-radius:var(--r);background:var(--surface)}
+.psem .pcat{margin:0}
+.psem h3{margin:2px 0 14px;font-size:clamp(20px,1.7vw,24px);letter-spacing:-.018em}
+.psem dl{margin:0}
+.psem dl div{display:grid;align-content:start;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:22px;padding:11px 0;border-top:1px solid var(--rule)}
+.psem dt{grid-row:1/span 6;color:var(--ink);font-weight:600;font-size:15.5px;line-height:1.45;text-wrap:balance}
+.psem dd{grid-column:2;margin:0;color:var(--ink-2);font-size:15.5px;line-height:1.55}
+.psem dd a,.pnote a,.sub a{color:var(--ink);text-underline-offset:4px}
+.pnote{margin-top:4px;padding-top:14px;border-top:1px solid var(--rule);color:var(--ink-2);font-size:15.5px;line-height:1.55}
+@media (min-width:981px){.psem.large{grid-column:1/-1}.psem.large dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(36px,4vw,64px)}}
+@media (max-width:980px){.prog{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.psem dl div{grid-template-columns:minmax(0,1fr);row-gap:2px}.psem dt{grid-row:auto}.psem dd{grid-column:1}}
