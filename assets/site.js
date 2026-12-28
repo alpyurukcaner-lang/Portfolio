@@ -224,7 +224,7 @@ if (q) {
 /* ---------- projets : filtres par année et par domaine ---------- */
 const pfl = $('.pfl');
 if (pfl) {
-  const cards = $$('.pcard, .ocard');
+  const cards = $$('.fiche');
   const ys = $$('[data-f=year]', pfl);
   const ds = $$('[data-f=dom]', pfl);
   const count = $('#pcount');
@@ -243,10 +243,8 @@ if (pfl) {
         if (was && !calm.matches && c.animate) c.animate([{opacity: 0, transform: 'translateY(10px)'}, {opacity: 1, transform: 'none'}], {duration: 420, easing: 'cubic-bezier(.2,.7,.1,1)'});
       }
     }
-    for (const h of $$('main .h2s')) {
-      const grid = h.nextElementSibling;
-      if (grid) h.hidden = !grid.querySelector(':scope > :not([hidden])');
-    }
+    for (const g of $$('.groupe')) g.hidden = !g.querySelector('.fiche:not([hidden])');
+    for (const g of $$('.galerie')) g.hidden = !g.querySelector('.groupe:not([hidden])');
     none.hidden = n > 0;
     count.textContent = n === cards.length ? `Les ${cards.length} projets sont affichés.` : `${n} sur ${cards.length} projets affichés.`;
   };
@@ -464,6 +462,40 @@ if (lbx && typeof lbx.showModal === 'function') {
   lbx.addEventListener('click', e => { if (e.target === lbx) lbx.close(); });
   lbx.addEventListener('close', () => { img.removeAttribute('src'); });
 }
+
+/* ---------- ascenseur : ouvrir la liste sur petit écran, suivre l'étage visible ---------- */
+const asc = $('.asc');
+if (asc) {
+  const btn = $('button', asc), liens = $$('a', asc);
+  const ouvrir = o => { asc.classList.toggle('on', o); btn.setAttribute('aria-expanded', String(o)); };
+  btn.addEventListener('click', () => ouvrir(!asc.classList.contains('on')));
+  asc.addEventListener('click', e => { if (e.target.closest('a')) ouvrir(false); });
+  d.addEventListener('click', e => { if (!asc.contains(e.target)) ouvrir(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && asc.classList.contains('on')) { ouvrir(false); btn.focus(); } });
+  const reperes = liens.map(a => ({a, el: a.hash && a.pathname === location.pathname ? d.getElementById(a.hash.slice(1)) : null})).filter(r => r.el);
+  if (reperes.length > 1) {
+    const fixe = liens.find(a => a.hasAttribute('aria-current'));
+    const suivre = () => {
+      let actif = null;
+      for (const r of reperes) if (!r.el.closest('[hidden]') && r.el.getBoundingClientRect().top < innerHeight * 0.55) actif = r.a;
+      actif = actif || fixe;
+      for (const a of liens) if (a === actif) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    };
+    addEventListener('scroll', suivre, {passive: true});
+    suivre();
+  }
+}
+
+/* ---------- un lien vers une carte ouvre son détail ---------- */
+const ouvreCible = () => {
+  let el = null;
+  try { el = location.hash.length > 1 ? d.getElementById(decodeURIComponent(location.hash.slice(1))) : null; } catch (err) { return; }
+  if (!el) return;
+  const det = el.matches('details') ? el : el.matches('.vue, .ac') ? $('details', el) : el.closest('details');
+  if (det && !det.open) { det.open = true; requestAnimationFrame(() => el.scrollIntoView({block: 'start'})); }
+};
+ouvreCible();
+addEventListener('hashchange', ouvreCible);
 
 /* ---------- contact ---------- */
 const mailLink = $('.mailto');
