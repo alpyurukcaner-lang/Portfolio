@@ -1327,6 +1327,10 @@ html:not(.js) .shint,.scene:not(.live)+.shint{visibility:hidden}
 .marches a:hover{background:#2346d8;color:#fff;transform:translateX(4px)}
 .marches .m a:hover,.marches .ici a{background:#6d3f74;color:#fff}
 .sl.hot small{color:#fff}
+/* une étiquette prend la largeur de son texte ; celles des cinq tours du BUT ont un fond, comme celles du Master */
+.sl:not(.w):not(.w2){max-width:none}
+.scene-model .sl.flat{padding:4px 9px;border:1px solid #2346d8;background:rgba(255,255,255,.94);color:#2346d8;font-size:12.5px}
+@container (max-width:520px){.scene-model .sl.flat{padding:3px 6px;border-radius:7px;font-size:11px}}
 .sl.etq{padding:5px 10px;box-shadow:0 2px 10px -4px rgba(20,12,40,.28);transition:opacity .5s var(--ease),background-color .2s,color .2s}
 .sl.em{border-color:#6d3f74;color:#6d3f74}
 .sl.eg{border-color:#2346d8;color:#2346d8}
@@ -1412,6 +1416,13 @@ html:not(.js) .asc button{display:none}
 .igg .ent.nuit .igo{color:#fff}
 .igg .ent.nuit a{background:#0a1222}
 
+.dfigs.deux{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:20px clamp(14px,3vw,34px)}
+.dfigs.deux>div{justify-content:flex-end}
+
+.shots.paire{display:flex;flex-wrap:wrap}
+.shots.paire>.shot{flex:1 1 300px}
+.shots.paire>.wide{flex-basis:100%}
+
 /* page d'un bloc du Master : quatre semestres */
 .sems{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
 .sems li{padding:16px;border-radius:14px;background:#fff;color:var(--mut);font-size:15px;line-height:1.4}
@@ -1450,10 +1461,13 @@ html:not(.js) .asc button{display:none}
 .vues.cinq>*,.vues.cinq>:nth-child(n+4),.vues.sept>*,.vues.sept>:nth-child(n+5){grid-column:auto}
 .vues>:first-child:nth-last-child(odd){grid-column:1/-1}
 .vues>:first-child:nth-last-child(odd) .vt{font-size:21px}
-.igg .couv img{height:70%}
+/* accueil sur téléphone : des tuiles un peu plus hautes, pour que chaque titre tienne sous son image */
+.igg a{aspect-ratio:.84}
+.igo b{font-size:clamp(10.5px,3.1vw,12px);-webkit-line-clamp:3}
+.igg .couv img{height:66%}
 .couv .igx{padding:0 8px 7px}
 .couv .igx small,.couv .igx span{display:none}
-.igg .ent .igo{padding:2px 6px}
+.igg .ent .igo{top:calc(var(--h,66.7%)*.84);padding:2px 6px}
 .vues,.vues.v3,.vues.v4,.vues.v5{gap:24px 12px}
 .vues,.vues.v3,.vues.v4,.vues.v5{grid-template-columns:repeat(2,minmax(0,1fr))}
 .vues.v2,.vues.v1p{grid-template-columns:minmax(0,1fr)}
